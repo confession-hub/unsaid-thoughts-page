@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsaid Feelings</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        #lyrics-display {
+            font-size: 1.6rem;
+            font-weight: bold;
+            height: 120px; 
+            transition: all 0.5s ease;
+            max-width: 85%;
+            line-height: 1.4;
+            z-index: 10;
+        }
+
+        .active {
+            color: #fff;
+            text-shadow: 0 0 25px #ffffff;
+        }
+
+        .audio-container {
+            margin-top: 50px;
+            z-index: 10;
+        }
+
+        .instruction {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            font-style: italic;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="star-container"></div>
+
+    <p class="instruction">Or maybe in another universe....</p>
+    
+    <div id="lyrics-display">Gusto ko lang sabihin sayo na....</div>
+
+    <div class="audio-container">
+        <audio id="myAudio" controls>
+            <source src="song.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        
+        const starContainer = document.getElementById('star-container');
+        const starCount = 100;
+
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 'px';
+            star.style.width = size;
+            star.style.height = size;
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+            starContainer.appendChild(star);
+        }
+
+        const audio = document.getElementById('myAudio');
+        const lyricsDisplay = document.getElementById('lyrics-display');
+
+        const lyricsData = [
+            { time: 0, text: "..." },
+            { time: 0, text: "Ako'y alipin ng pag ibig mo, ohhh" },
+            { time: 6, text: "Handang ibigin ang isang tulad mo, ohh" },
+            { time: 14, text: "Hanggat ang puso mo'y sa akin lang, hindi kana malilinlang" },
+            { time: 21, text: "Ikaw ang ilaw sa dilim at ang liwanag ng mga bituin" },
+            { time: 35, text: "..." }
+        ];
+
+        audio.addEventListener('timeupdate', () => {
+            const currentTime = audio.currentTime;
+            
+            const currentLine = lyricsData.reduce((prev, curr) => {
+                if (currentTime >= curr.time) {
+                    return curr;
+                }
+                return prev;
+            }, lyricsData[0]);
+
+            if (lyricsDisplay.innerText !== currentLine.text) {
+                lyricsDisplay.style.opacity = 0; 
+                setTimeout(() => {
+                    lyricsDisplay.innerText = currentLine.text;
+                    lyricsDisplay.style.opacity = 1;
+                    lyricsDisplay.classList.add('active');
+                }, 200);
+            }
+        });
+    </script>
+
+</body>
+</html>
